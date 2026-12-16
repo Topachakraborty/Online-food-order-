@@ -38,7 +38,7 @@ if (loginForm) {
       if (data.user) localStorage.setItem('foodieUser', JSON.stringify(data.user));
 
       showMessage(data.message || 'Login successful. Redirecting...', 'success');
-      window.setTimeout(() => { window.location.href = '../index.html'; }, 900);
+      window.setTimeout(() => { window.location.href = data.user?.role === 'admin' ? 'admin.html' : '../index.html'; }, 900);
     } catch (error) {
       showMessage(error.message || 'Unable to reach the server. Please try again.', 'error');
       loginButton.disabled = false;

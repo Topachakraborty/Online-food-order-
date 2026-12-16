@@ -72,14 +72,7 @@
     <section class="section popular-foods" id="menu" aria-labelledby="popular-title">
       <div class="container">
         <div class="section-heading centered"><p class="eyebrow">Customer favourites</p><h2 id="popular-title">Popular Foods</h2><p>Freshly prepared with ingredients you'll love.</p></div>
-        <div class="food-grid">
-          <article class="food-card"><div class="food-image"><img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=600&q=80" alt="Cheesy pepperoni pizza"><span>Popular</span></div><div class="food-info"><h3>Cheesy Pepperoni Pizza</h3><p>Loaded with pepperoni and stretchy mozzarella.</p><div class="food-bottom"><strong>৳ 650</strong><button class="add-cart" type="button" data-food="Cheesy Pepperoni Pizza">Add to Cart</button></div></div></article>
-          <article class="food-card"><div class="food-image"><img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80" alt="Classic beef burger"><span>Best seller</span></div><div class="food-info"><h3>Classic Beef Burger</h3><p>Juicy beef patty, fresh lettuce and house sauce.</p><div class="food-bottom"><strong>৳ 320</strong><button class="add-cart" type="button" data-food="Classic Beef Burger">Add to Cart</button></div></div></article>
-          <article class="food-card"><div class="food-image"><img src="https://images.unsplash.com/photo-1569058242253-92a9c755a0ec?auto=format&fit=crop&w=600&q=80" alt="Crispy fried chicken"><span>Hot</span></div><div class="food-info"><h3>Crispy Fried Chicken</h3><p>Golden, crunchy chicken with a spicy kick.</p><div class="food-bottom"><strong>৳ 420</strong><button class="add-cart" type="button" data-food="Crispy Fried Chicken">Add to Cart</button></div></div></article>
-          <article class="food-card"><div class="food-image"><img src="https://images.unsplash.com/photo-1552611052-33e04de081de?auto=format&fit=crop&w=600&q=80" alt="Chicken chow mein noodles"><span>Fresh</span></div><div class="food-info"><h3>Chicken Chow Mein</h3><p>Wok-tossed noodles with tender chicken and veg.</p><div class="food-bottom"><strong>৳ 280</strong><button class="add-cart" type="button" data-food="Chicken Chow Mein">Add to Cart</button></div></div></article>
-          <article class="food-card"><div class="food-image"><img src="https://images.unsplash.com/photo-1534352956036-cd81e27dd615?auto=format&fit=crop&w=600&q=80" alt="Chocolate brownie with ice cream"><span>Sweet</span></div><div class="food-info"><h3>Chocolate Brownie</h3><p>Warm chocolate brownie served with ice cream.</p><div class="food-bottom"><strong>৳ 220</strong><button class="add-cart" type="button" data-food="Chocolate Brownie">Add to Cart</button></div></div></article>
-          <article class="food-card"><div class="food-image"><img src="https://images.unsplash.com/photo-1621506289937-a8e4df240d0b?auto=format&fit=crop&w=600&q=80" alt="Refreshing mango smoothie"><span>Chilled</span></div><div class="food-info"><h3>Mango Smoothie</h3><p>A cool, creamy treat made with ripe mangoes.</p><div class="food-bottom"><strong>৳ 180</strong><button class="add-cart" type="button" data-food="Mango Smoothie">Add to Cart</button></div></div></article>
-        </div>
+        <div class="food-grid" id="food-grid" aria-live="polite"><p>Loading menu…</p></div>
       </div>
     </section>
 
@@ -97,6 +90,7 @@
 
   <!-- Cart functionality must load before script.js -->
   <script src="js/cart.js"></script>
+  <script src="js/api-config.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

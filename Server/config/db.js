@@ -3,11 +3,18 @@ import mongoose from 'mongoose';
 // Connect to MongoDB using the URI stored in the environment.
 const connectDB = async () => {
   try {
-    const connection = await mongoose.connect(process.env.MONGO_URI);
+    if (mongoose.connection.readyState === 1) return mongoose.connection;
+
+    const uri = process.env.MONGO_URI || process.env.MONGODB_URI;
+    if (!uri) {
+      throw new Error('MONGO_URI (or MONGODB_URI) is not configured.');
+    }
+
+    const connection = await mongoose.connect(uri);
     console.log(`MongoDB connected: ${connection.connection.host}`);
+    return connection.connection;
   } catch (error) {
-    console.error(`MongoDB connection error: ${error.message}`);
-    process.exit(1);
+    throw error;
   }
 };
 

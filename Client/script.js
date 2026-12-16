@@ -16,13 +16,25 @@ document.querySelectorAll('.nav-links a').forEach((link) => {
   });
 });
 
-// Add food from the existing menu cards to the persistent cart.
 const toast = document.querySelector('.toast');
-document.querySelectorAll('.add-cart').forEach((button) => {
-  button.addEventListener('click', () => {
-    const card = button.closest('.food-card');
+const foodGrid = document.querySelector('#food-grid');
+const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+
+async function loadMenu() {
+  try {
+    const response = await fetch(window.FOODIE_API_CONFIG.endpoints.foods);
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.message || 'Unable to load menu.');
+    if (!data.foods?.length) { foodGrid.innerHTML = '<p>No available food items yet.</p>'; return; }
+    foodGrid.innerHTML = data.foods.map((food) => `<article class="food-card"><div class="food-image"><img src="${escapeHtml(food.image)}" alt="${escapeHtml(food.name)}"><span>${escapeHtml(food.category)}</span></div><div class="food-info"><h3>${escapeHtml(food.name)}</h3><p>${escapeHtml(food.description)}</p><div class="food-bottom"><strong>৳ ${Number(food.price).toLocaleString()}</strong><button class="add-cart" type="button" data-food="${escapeHtml(food.name)}" data-price="${Number(food.price)}">Add to Cart</button></div></div></article>`).join('');
+  } catch (error) { foodGrid.innerHTML = `<p>${escapeHtml(error.message || 'Unable to load menu. Start the server and try again.')}</p>`; }
+}
+
+foodGrid.addEventListener('click', (event) => {
+  const button = event.target.closest('.add-cart');
+  if (button) {
     const name = button.dataset.food;
-    const price = Number(card.querySelector('.food-bottom strong').textContent.replace(/[^0-9.]/g, ''));
+    const price = Number(button.dataset.price);
     const cart = FoodieCart.getCart();
     const existingItem = cart.find((item) => item.name === name);
 
@@ -36,8 +48,9 @@ document.querySelectorAll('.add-cart').forEach((button) => {
     toast.textContent = `${name} added to your cart!`;
     toast.classList.add('show');
     setTimeout(() => toast.classList.remove('show'), 2500);
-  });
+  }
 });
+loadMenu();
 
 // Keep the footer copyright year current.
 document.querySelector('#year').textContent = new Date().getFullYear();

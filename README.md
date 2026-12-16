@@ -195,8 +195,11 @@ Example:
 
 ```env
 PORT=5000
-MONGODB_URI=your_mongodb_connection_string
+MONGO_URI=your_mongodb_connection_string
+JWT_SECRET=your_jwt_secret
 ```
+
+`MONGODB_URI` is also accepted as an alternative to `MONGO_URI`.
 
 **Do not upload the `.env` file to GitHub.**
 
@@ -204,14 +207,28 @@ Make sure `.env` is included in `.gitignore`.
 
 ### 5. Start the Backend Server
 
+From the `Server` directory, start the backend with:
+
 ```bash
 npm start
 ```
 
-The server should run at:
+For local development with automatic restarts when backend files change, run:
+
+```bash
+npm run dev
+```
+
+The server connects to MongoDB and seeds the initial menu before it starts listening. The health endpoint is:
 
 ```text
-http://localhost:5000
+http://localhost:5000/api
+```
+
+On Windows PowerShell, check it with:
+
+```powershell
+Invoke-RestMethod http://localhost:5000/api
 ```
 
 ### 6. Run the Frontend

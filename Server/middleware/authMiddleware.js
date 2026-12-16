@@ -1,6 +1,7 @@
 import jwt from 'jsonwebtoken';
+import User from '../models/User.js';
 
-const authenticate = (req, res, next) => {
+const authenticate = async (req, res, next) => {
   const authorization = req.get('Authorization');
   const token = authorization?.startsWith('Bearer ') ? authorization.slice(7).trim() : '';
 
@@ -14,11 +15,20 @@ const authenticate = (req, res, next) => {
       return res.status(401).json({ message: 'Invalid authentication token.' });
     }
 
-    req.user = { id: payload.id };
+    const user = await User.findById(payload.id).select('_id role');
+    if (!user) return res.status(401).json({ message: 'Account no longer exists.' });
+    req.user = { id: user._id.toString(), role: user.role };
     return next();
   } catch (error) {
     return res.status(401).json({ message: 'Invalid or expired authentication token.' });
   }
+};
+
+export const requireAdmin = (req, res, next) => {
+  if (req.user?.role !== 'admin') {
+    return res.status(403).json({ message: 'Administrator access is required.' });
+  }
+  return next();
 };
 
 export default authenticate;

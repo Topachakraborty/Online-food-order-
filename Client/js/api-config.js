@@ -12,5 +12,7 @@ window.FOODIE_API_CONFIG = {
       login: `${apiBaseUrl}/auth/login`,
     },
     orders: `${apiBaseUrl}/orders`,
+    foods: `${apiBaseUrl}/foods`,
+    admin: `${apiBaseUrl}/admin`,
   },
 };
