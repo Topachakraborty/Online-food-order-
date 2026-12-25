@@ -54,8 +54,16 @@ The system is designed with a clean and responsive user interface and can be ext
 
 * Place food orders
 * View previous orders
-* Track order information
+* Track order status in real time
 * Store customer and order details
+
+### 🔄 Real-Time Order Tracking
+
+Order status changes made by an administrator are sent to the customer’s orders page with Socket.IO. Socket connections use the existing JWT authentication, and each customer only receives updates for their own orders. The page reloads the order list after connecting or reconnecting so it can catch up on missed updates. Tracking is based on order status; the system does not collect GPS location or show a moving map.
+
+### 📈 Performance Metrics
+
+The Express backend exposes Prometheus metrics at `/metrics`. The request duration histogram includes request counts and response status codes. Request paths are omitted from labels, and requests to `/metrics` are excluded from the request metrics.
 
 ### 🎨 User Interface
 
@@ -84,6 +92,8 @@ The system is designed with a clean and responsive user interface and can be ext
 
 * Node.js
 * Express.js
+* Socket.IO
+* express-prom-bundle
 
 ### Database
 
@@ -96,6 +106,8 @@ The system is designed with a clean and responsive user interface and can be ext
 * Git
 * GitHub
 * Vercel
+* Jest
+* Supertest
 
 ---
 
@@ -103,29 +115,26 @@ The system is designed with a clean and responsive user interface and can be ext
 
 ```text
 Online-Food-Ordering-System/
-│
 ├── Client/
-│   ├── assets/
-│   │   ├── icons/
-│   │   └── images/
-│   │
 │   ├── css/
+│   │   ├── admin.css
 │   │   ├── cart.css
 │   │   ├── checkout.css
 │   │   ├── login.css
 │   │   ├── menu.css
 │   │   ├── orders.css
 │   │   └── register.css
-│   │
 │   ├── js/
+│   │   ├── admin.js
+│   │   ├── api-config.js
 │   │   ├── cart.js
 │   │   ├── checkout.js
 │   │   ├── login.js
 │   │   ├── menu.js
 │   │   ├── orders.js
 │   │   └── register.js
-│   │
 │   ├── pages/
+│   │   ├── admin.html
 │   │   ├── cart.html
 │   │   ├── checkout.html
 │   │   ├── login.html
@@ -133,27 +142,41 @@ Online-Food-Ordering-System/
 │   │   ├── orders.html
 │   │   ├── profile.html
 │   │   └── register.html
-│   │
 │   ├── index.html
-│   ├── style.css
-│   └── script.js
-│
+│   ├── script.js
+│   └── style.css
 ├── Server/
 │   ├── config/
-│   │   └── db.js
-│   │
-│   ├── routes/
+│   │   ├── db.js
+│   │   └── seedFoods.js
+│   ├── middleware/
+│   │   └── authMiddleware.js
 │   ├── models/
-│   ├── controllers/
-│   ├── server.js
+│   │   ├── Food.js
+│   │   ├── Order.js
+│   │   └── User.js
+│   ├── realtime/
+│   │   └── socketServer.js
+│   ├── routes/
+│   │   ├── adminRoutes.js
+│   │   ├── authRoutes.js
+│   │   ├── foodRoutes.js
+│   │   └── orderRoutes.js
+│   ├── scripts/
+│   │   └── promote-admin.js
+│   ├── test/
+│   │   ├── api.test.js
+│   │   └── metrics.test.js
+│   ├── .gitignore
+│   ├── jest.config.js
+│   ├── package-lock.json
 │   ├── package.json
-│   └── .env
-│
+│   ├── server.js
+│   └── start.js
+├── .gitignore
 ├── README.md
-└── .gitignore
+└── vercel.json
 ```
-
-> **Note:** The exact backend folders may change as the project develops.
 
 ---
 
@@ -195,11 +218,13 @@ Example:
 
 ```env
 PORT=5000
-MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=your_jwt_secret
+MONGO_URI=<your-mongodb-connection-string>
+JWT_SECRET=<your-long-random-secret>
+# Optional: used by the promote-admin script when no email argument is given
+ADMIN_EMAIL=<admin-account-email>
 ```
 
-`MONGODB_URI` is also accepted as an alternative to `MONGO_URI`.
+`MONGO_URI` or `MONGODB_URI` is required by the application. `JWT_SECRET` is required for login and authenticated routes. `PORT` is optional and defaults to `5000`. `ADMIN_EMAIL` is only used by the admin promotion script; the script also accepts the email as a command-line argument. The admin promotion script specifically requires `MONGO_URI`.
 
 **Do not upload the `.env` file to GitHub.**
 
@@ -231,6 +256,12 @@ On Windows PowerShell, check it with:
 Invoke-RestMethod http://localhost:5000/api
 ```
 
+Prometheus metrics are available at:
+
+```text
+http://localhost:5000/metrics
+```
+
 ### 6. Run the Frontend
 
 Open the `Client` folder in Visual Studio Code and open:
@@ -240,6 +271,18 @@ Client/index.html
 ```
 
 You can use **Live Server** in VS Code to run the frontend locally.
+
+The frontend uses `http://localhost:5000/api` for local API requests and connects to the same backend for Socket.IO order status updates.
+
+### Run Backend Tests
+
+From the `Server` directory, run the Jest and Supertest suite with:
+
+```bash
+npm test
+```
+
+The npm test script enables Jest’s native ES module support. The tests mock the MongoDB models and use in-memory data; they do not connect to or modify a real database.
 
 ---
 
@@ -336,13 +379,11 @@ The following features can be added in future versions:
 * Admin dashboard
 * Restaurant/vendor management
 * Food search and filtering
-* Order tracking
 * Email notifications
 * SMS notifications
 * Customer reviews and ratings
 * Discount coupons
 * Delivery management
-* Real-time order status
 * Improved mobile responsiveness
 
 ---
