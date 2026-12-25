@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import authenticate, { requireAdmin } from '../middleware/authMiddleware.js';
 import Food from '../models/Food.js';
 import Order from '../models/Order.js';
+import { emitOrderStatusUpdated } from '../realtime/socketServer.js';
 
 const router = express.Router();
 const statuses = ['Pending', 'Confirmed', 'Preparing', 'Out for Delivery', 'Delivered', 'Cancelled'];
@@ -60,7 +61,9 @@ router.patch('/orders/:id/status', async (req, res) => {
   if (!statuses.includes(status)) return res.status(400).json({ message: 'Invalid order status.' });
   try {
     const order = await Order.findByIdAndUpdate(req.params.id, { status }, { new: true, runValidators: true });
-    return order ? res.json({ order }) : res.status(404).json({ message: 'Order not found.' });
+    if (!order) return res.status(404).json({ message: 'Order not found.' });
+    emitOrderStatusUpdated(order);
+    return res.json({ order });
   } catch { return res.status(500).json({ message: 'Unable to update order status.' }); }
 });
 

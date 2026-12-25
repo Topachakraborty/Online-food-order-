@@ -1,12 +1,14 @@
 import cors from 'cors';
 import dotenv from 'dotenv';
 import express from 'express';
+import { createServer } from 'node:http';
 import connectDB from './config/db.js';
 import authRoutes from './routes/authRoutes.js';
 import orderRoutes from './routes/orderRoutes.js';
 import foodRoutes from './routes/foodRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
 import { seedInitialFoods } from './config/seedFoods.js';
+import { initializeSocketServer } from './realtime/socketServer.js';
 
 dotenv.config();
 
@@ -53,6 +55,11 @@ app.get('/api', (req, res) => {
   res.json({ message: 'Foodie server is running!' });
 });
 
-// Export the app for Vercel. Local startup is handled by start.js.
-export default app;
+// Export the HTTP server so both API requests and Socket.IO upgrades use the
+// same Express application in local and serverless deployments.
+const httpServer = createServer(app);
+initializeSocketServer(httpServer);
+
+export { app };
+export default httpServer;
 

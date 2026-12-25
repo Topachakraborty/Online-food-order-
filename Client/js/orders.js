@@ -14,11 +14,12 @@ function createState({ icon, title, message, error = false, showMenuLink = false
 }
 function createOrderCard(order) {
   const card = document.createElement('article'); card.className = 'order-card';
+  card.dataset.orderId = order._id || order.id || '';
   const header = document.createElement('div'); header.className = 'order-header'; const details = document.createElement('div');
   const label = document.createElement('span'); label.className = 'order-label'; label.textContent = 'Order ID';
   const id = document.createElement('strong'); id.className = 'order-id'; id.textContent = order._id || order.id || 'Unavailable';
   const date = document.createElement('p'); date.className = 'order-date'; date.textContent = formatDate(order.createdAt); details.append(label, id, date);
-  const status = document.createElement('span'); status.className = 'status'; status.textContent = order.status || 'Pending'; header.append(details, status);
+  const status = document.createElement('span'); status.className = 'status'; status.dataset.orderStatus = ''; status.textContent = order.status || 'Pending'; header.append(details, status);
   const body = document.createElement('div'); body.className = 'order-body'; const headings = document.createElement('div'); headings.className = 'items-heading';
   ['Items', 'Price', 'Quantity', 'Subtotal'].forEach((text) => { const heading = document.createElement('span'); heading.textContent = text; headings.append(heading); }); body.append(headings);
   const items = Array.isArray(order.items) ? order.items : [];
@@ -42,5 +43,34 @@ async function loadOrders() {
     ordersContent.append(createState({ icon: isAuthenticationError ? '🔒' : '⚠️', title: isAuthenticationError ? 'Orders need authentication' : 'Unable to load orders', message: isAuthenticationError ? 'Please log in to view your order history.' : error.message || 'Unable to reach the ordering service. Please try again.', error: true, showMenuLink: !isAuthenticationError }));
   } finally { ordersContent.setAttribute('aria-busy', 'false'); }
 }
+function applyOrderStatusUpdate(update) {
+  if (!update?.orderId || typeof update.status !== 'string') return;
+  for (const card of ordersContent.querySelectorAll('.order-card[data-order-id]')) {
+    if (card.dataset.orderId !== update.orderId) continue;
+    const status = card.querySelector('[data-order-status]');
+    if (status) status.textContent = update.status;
+    return;
+  }
+}
+
+function connectOrderUpdates(token) {
+  const apiOrigin = new URL(ORDERS_API_URL, window.location.href).origin;
+  const socketScript = document.createElement('script');
+  socketScript.src = `${apiOrigin}/socket.io/socket.io.js`;
+  socketScript.async = true;
+  socketScript.onload = () => {
+    if (typeof window.io !== 'function') return;
+    const socket = window.io(apiOrigin, { auth: { token } });
+    socket.on('order:status-updated', applyOrderStatusUpdate);
+    // Resync on the first connection and every reconnect to close any gap
+    // between the initial HTTP response and joining the authenticated room.
+    socket.on('connect', () => loadOrders());
+  };
+  document.head.append(socketScript);
+}
+
 document.querySelector('#year').textContent = new Date().getFullYear();
-loadOrders();
+const authToken = localStorage.getItem('foodieToken');
+loadOrders().then(() => {
+  if (authToken) connectOrderUpdates(authToken);
+});
