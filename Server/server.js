@@ -1,6 +1,7 @@
 import cors from 'cors';
 import dotenv from 'dotenv';
 import express from 'express';
+import promBundle from 'express-prom-bundle';
 import { createServer } from 'node:http';
 import connectDB from './config/db.js';
 import authRoutes from './routes/authRoutes.js';
@@ -13,10 +14,19 @@ import { initializeSocketServer } from './realtime/socketServer.js';
 dotenv.config();
 
 const app = express();
+const requestMetrics = promBundle({
+  includeMethod: true,
+  includePath: false,
+  includeStatusCode: true,
+  includeUp: false,
+  metricsPath: /^\/metrics(?:\?.*)?\/?$/,
+  metricType: 'histogram',
+});
 
 // Middleware
 app.use(cors());
 app.use(express.json());
+app.use(requestMetrics);
 
 let initializationPromise;
 
