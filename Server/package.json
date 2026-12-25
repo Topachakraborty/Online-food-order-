@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node start.js",
     "dev": "node --watch start.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "promote-admin": "node scripts/promote-admin.js",
+    "test": "node --test"
   },
   "keywords": [],
   "author": "",
