@@ -7,7 +7,7 @@
     "start": "node start.js",
     "dev": "node --watch start.js",
     "promote-admin": "node scripts/promote-admin.js",
-    "test": "node --test"
+    "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --runInBand"
   },
   "keywords": [],
   "author": "",
@@ -23,6 +23,8 @@
     "socket.io": "^4.8.4"
   },
   "devDependencies": {
-    "socket.io-client": "^4.8.4"
+    "jest": "^30.5.2",
+    "socket.io-client": "^4.8.4",
+    "supertest": "^7.3.2"
   }
 }
